@@ -66,7 +66,7 @@ variable_safe_stops: {'plate1': [0, 120, 350], 'plate2': [0, 350], ...}
 | `G28 <U\|V\|W\|A\|B\|C…>` | Named plates (requires Z homed and raised) | 1 |
 | `G28 P` | Plunger | 1 |
 | `HOME_PLATE PLATE=plateN`, `HOME_PLATES`, `HOME_PIPETTE` | Same as the `G28` forms | 1 |
-| `PLATE_MOVE PLATE=plateN POS=<mm> [SPEED=<mm/s>]`, `PLATE_IN`, `PLATE_OUT`, `PLATES_IN` | Plate motion through the interlock. `POS` is a stop's mm value; Klipper knows no stop names | 1 |
+| `PLATE_MOVE PLATE=plateN POS=<mm> [SPEED=<mm/s>]`, `PLATE_OUT` (to 0, the load spot outside the machine), `PLATE_IN` (to `position_max`), `PLATES_OUT` | Plate motion through the interlock. `POS` is a stop's mm value; Klipper knows no stop names | 1 |
 | `QUERY_PLATES` | Text report for humans (homed, position, tip-safe) | 1 |
 | `G1 … U…C…` / `G1 … P…` | Allowed; same interlock | 1 |
 | `MANUAL_STEPPER STEPPER=pipette_stepper …` (no `SYNC=0`) | Today's tapd plunger commands | **1 only** |
