@@ -8,7 +8,7 @@ This is the Klipper config set for the Tricca AutoPipette. cb1-autopipette pins 
 |---|---|
 | `printer.cfg` | Includes, `[mcu CB1]` (host MCU), idle timeout, pause-in-place |
 | `mainsail.cfg` | Mainsail's client macros |
-| `tricca-autopipette.cfg` | Manta M8P V2.0: the gantry (X, Y, four Z), `pipette_stepper` and `pipette_servo`, and `[homing_override]` |
+| `tricca-autopipette.cfg` | Manta M8P V2.0: the gantry (X, Y, four Z), `pipette_stepper` and `pipette_servo`, `[homing_override]`, and the named outputs tapd shows on the kiosk (`[output_pin nitrogen]` PF7, `[fan_generic fan]` PF9) |
 | `octopus-plates.cfg` | BTT Octopus V1.1 (**non-Pro**, STM32F446): six plate-drawer steppers `plate1`…`plate6`, 0…350 mm, NC home switches at the "in" end |
 | `plate-macros.cfg` | Plate axes, the pipette on G-code axis P, homing, and the collision interlock |
 | `moonraker.conf` | Moonraker |
