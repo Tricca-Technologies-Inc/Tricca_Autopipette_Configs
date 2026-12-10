@@ -69,7 +69,7 @@ Re-check these, and regenerate `dicts/`, whenever the Klipper pin changes.
 ## Cases
 
 C-ids match WP2 §5.
-- **Both stages:** C-01…C-12, C-14b, C-15, C-19, C-19c, C-21…C-28c, C-30, C-30b, C-31, C-33…C-35, C-38, C-38b, C-40…C-43, C-45, C-46…C-46e (tip-safe positions, addendum D39).
+- **Both stages:** C-01…C-12, C-14b, C-15, C-19, C-19c, C-21…C-28c, C-30, C-30b, C-31, C-33…C-35, C-38, C-38b, C-40…C-43, C-45, C-46…C-46e (tip-safe positions, addendum D39), C-47…C-47e (the I2 maintenance switch).
 - **Stage 1 only:** C-13, C-16, C-18, C-19b, C-20, C-32, C-32b, C-39…C-39c.
 - **Stage 2 only:** C-13s, C-17…C-17c, C-19s, C-36s, C-37s.
 

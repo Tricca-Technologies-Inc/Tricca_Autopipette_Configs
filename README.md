@@ -50,9 +50,22 @@ variable_safe_stops: {'plate1': [0, 120, 350], 'plate2': [0, 350], ...}
 - Klipper is the authority. tapd reads this list through Moonraker and refuses a drawer stop marked `pipetting` that isn't on it (within `park_tol`).
 - tapd keeps its own copy of the stops in `config/locations/*.json`, and the two are kept in step by hand.
 
+### Maintenance switch
+
+`_SAFETY`'s `variable_descent_check` turns I2 off for maintenance (lowering the tip over a drawer that isn't at a tip-safe position, or with plates unhomed):
+
+```
+SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=descent_check VALUE=False
+```
+
+- Only I2 is skipped. I1, I3, I4, I6 and the position limits stay on.
+- It is runtime only. Every Klipper restart, `FIRMWARE_RESTART` included, puts it back to `True`.
+- tapd sends it from its `descent_check` safety toggle (Tricca_AutoPipette issue #309), reads it back through Moonraker, shows it on the kiosk and in `tap`, and refuses to start a run while it is `False`.
+- It is its own macro so that `_PLATE_CFG` stays never-written: `_SAFETY` holds only switches tapd may set.
+
 ### Never
 
-- Never send `G1.1`, `G0.1`, any `*_BASE` command, `M84.1`, `M18.1`, `_PLATE_INTERNAL=1`, or `SET_GCODE_VARIABLE` on `_PLATE_CFG`, `_PLATE_STATE`, `_PIPETTE_CFG`, `_PIPETTE_STATE` or `_GSTATE`. They are the renamed originals and the interlock's own state, so they bypass the checks.
+- Never send `G1.1`, `G0.1`, any `*_BASE` command, `M84.1`, `M18.1`, `_PLATE_INTERNAL=1`, or `SET_GCODE_VARIABLE` on `_PLATE_CFG`, `_PLATE_STATE`, `_PIPETTE_CFG`, `_PIPETTE_STATE` or `_GSTATE`. They are the renamed originals and the interlock's own state, so they bypass the checks. (`_SAFETY` is the one macro tapd may set; see above.)
 - Never enable `[gcode_arcs]` or `[force_move] enable_force_move`.
 - Never write `{-x}` in a template, because Jinja drops the minus sign. Write `{0 - x}`.
 - Never add a config section that adds motion commands (probe, Z tilt, bed mesh) without a check and a test.
@@ -68,6 +81,7 @@ variable_safe_stops: {'plate1': [0, 120, 350], 'plate2': [0, 350], ...}
 | `HOME_PLATE PLATE=plateN`, `HOME_PLATES`, `HOME_PIPETTE` | Same as the `G28` forms | 1 |
 | `PLATE_MOVE PLATE=plateN POS=<mm> [SPEED=<mm/s>]`, `PLATE_OUT` (to 0, the load spot outside the machine), `PLATE_IN` (to `position_max`), `PLATES_OUT` | Plate motion through the interlock. `POS` is a stop's mm value; Klipper knows no stop names | 1 |
 | `QUERY_PLATES` | Text report for humans (homed, position, tip-safe) | 1 |
+| `SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=descent_check VALUE=False\|True` | Turn I2 off for maintenance, or back on (see [Maintenance switch](#maintenance-switch)) | 1 |
 | `G1 … U…C…` / `G1 … P…` | Allowed; same interlock | 1 |
 | `MANUAL_STEPPER STEPPER=pipette_stepper …` (no `SYNC=0`) | Today's tapd plunger commands | **1 only** |
 | `G90` + `G1 P<abs>` | Plunger moves in stage 2 | 2 |
@@ -75,7 +89,7 @@ variable_safe_stops: {'plate1': [0, 120, 350], 'plate2': [0, 350], ...}
 | `STEPPER_BUZZ STEPPER=…` | Wiring check. A plate needs Z homed and the tip raised; a Z stepper needs every plate tip-safe | 1 |
 | `PAUSE` / `RESUME` | `RESUME` is refused (the run stays paused) if returning the tip would hit a drawer | 1 |
 | Error text `Move refused by interlock: <reason>` / `… refused: …` | Interlock refusals | 1 |
-| Moonraker objects `gcode_macro _PLATE_CFG` (`axes`, `z_safe`, `park_tol`, **`safe_stops`**), `_PLATE_STATE`, `_PIPETTE_CFG`, `_PIPETTE_STATE`, `stepper_enable`, `gcode_move`, `configfile` | State tapd reads | 1 |
+| Moonraker objects `gcode_macro _PLATE_CFG` (`axes`, `z_safe`, `park_tol`, **`safe_stops`**), `_PLATE_STATE`, `_PIPETTE_CFG`, `_PIPETTE_STATE`, `_SAFETY` (`descent_check`), `stepper_enable`, `gcode_move`, `configfile` | State tapd reads | 1 |
 
 `variable_stage` in `_PIPETTE_CFG` selects the stage. Stage 2 also adds `position_min`/`position_max` to `[manual_stepper pipette_stepper]`, and the tests' lint checks that the two agree.
 

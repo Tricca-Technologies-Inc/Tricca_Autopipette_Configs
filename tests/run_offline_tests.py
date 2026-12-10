@@ -43,7 +43,8 @@ PIPHOMED = ("MANUAL_STEPPER STEPPER=pipette_stepper SET_POSITION=0\n"
             "SET_GCODE_VARIABLE MACRO=_PIPETTE_STATE VARIABLE=homed VALUE=1\n")
 BIND = "_PIPETTE_BIND\n"
 STOP120 = HOMED + "_T_SAFE_STOPS PLATE=plate1 STOPS=0,120,350\n"  # plate1 tip-safe at 120 too
-MID = HOMED + "G1 Z20 F600\nSAVE_GCODE_STATE NAME=low\nG1 Z0 F600\nG1 U100 F3000\n"  # tip was low, now raised; plate1 out to 100
+I2OFF = "SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=descent_check VALUE=False\n"  # tapd's maintenance switch
+MID = HOMED +"G1 Z20 F600\nSAVE_GCODE_STATE NAME=low\nG1 Z0 F600\nG1 U100 F3000\n"  # tip was low, now raised; plate1 out to 100
 
 # (id, gcode, expectation)
 #   "refused:<text>"  an error containing <text>, and nothing moved (axis map
@@ -174,6 +175,19 @@ COMMON = [
      HOMED + "_T_SAFE_STOPS PLATE=plate2 STOPS=\nG1 Z20\n", "refused:plate2 not at a tip-safe position"),
     ("C-46e default list is [0, position_max] for every plate", "_T_SAFE_DEFAULT\n",
      "state:safe_default=True"),
+    # --- I2 maintenance switch (_SAFETY descent_check, tapd issue #309) --------
+    ("C-47 descent check off: plate off-list, then G1 Z20",
+     HOMED + I2OFF + "G1 U100 F3000\nG1 Z20 F600\n_T_STATE\n",
+     r"state:pos=\(150.0, 150.0, 20.0, 0.0, 100.0"),
+    ("C-47b descent check off: SET_GCODE_OFFSET MOVE=1, plate off-list",
+     HOMED + I2OFF + "G1 U100 F3000\nSET_GCODE_OFFSET Z_ADJUST=5 MOVE=1\n_T_STATE\n",
+     r"state:pos=\(150.0, 150.0, 5.0, 0.0, 100.0"),
+    ("C-47c descent check off: I1 still refuses a plate move with the tip low",
+     HOMED + I2OFF + "G1 Z20 F600\nG1 U10\n", "refused:tip below safe height"),
+    ("C-47d descent check back on refuses again",
+     HOMED + I2OFF + "SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=descent_check VALUE=True\n"
+     "G1 U100 F3000\nG1 Z20\n", "refused:plate1 not at a tip-safe position"),
+    ("C-47e descent check is on by default", "_T_SAFETY\n", "state:descent_check=True"),
 ]
 STAGE1 = [
     ("C-13 tapd-style plunger move, P rebound", PIPHOMED +
