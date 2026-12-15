@@ -141,7 +141,7 @@ COMMON = [
     ("C-41 refused PLATE_MOVE keeps relative mode", HOMED + "G91\nG1 Z20 F600\n"
      "PLATE_MOVE PLATE=plate1 POS=10\n", "refused:tip below safe height&&abs=False"),
     ("C-41b PLATE_MOVE beyond travel refused before any change", HOMED + "G91\n"
-     "PLATE_MOVE PLATE=plate1 POS=351\n", "refused:outside 0..350&&abs=False"),
+     "PLATE_MOVE PLATE=plate1 POS=351\n", "refused:PLATE_MOVE refused: POS 351.0 outside 0..350&&abs=False"),
     # --- PLATE_SHAKE (TAP #379) ----------------------------------------------
     ("C-48 PLATE_SHAKE cycles about the current position and ends there",
      HOMED + "PLATE_MOVE PLATE=plate1 POS=100\nPLATE_SHAKE PLATE=plate1 FREQ=1 RADIUS=5\n_T_STATE\n",
@@ -149,7 +149,7 @@ COMMON = [
     ("C-48b PLATE_SHAKE over the speed/accel limit", HOMED +
      "PLATE_MOVE PLATE=plate1 POS=100\nPLATE_SHAKE PLATE=plate1 FREQ=5 RADIUS=5\n", "refused:over the limit"),
     ("C-48c PLATE_SHAKE past the end of travel", HOMED +
-     "PLATE_MOVE PLATE=plate1 POS=2\nPLATE_SHAKE PLATE=plate1 FREQ=1 RADIUS=5\n", "refused:outside 0..350"),
+     "PLATE_MOVE PLATE=plate1 POS=2\nPLATE_SHAKE PLATE=plate1 FREQ=1 RADIUS=5\n", "refused:PLATE_SHAKE refused: POS -3.0 outside 0..350"),
     ("C-48d PLATE_SHAKE with the tip lowered", HOMED +
      "G1 Z20 F600\nPLATE_SHAKE PLATE=plate1 FREQ=1 RADIUS=5\n",
      "refused:tip below safe height"),
