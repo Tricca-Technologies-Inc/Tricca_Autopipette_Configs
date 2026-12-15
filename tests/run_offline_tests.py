@@ -43,6 +43,7 @@ PIPHOMED = ("MANUAL_STEPPER STEPPER=pipette_stepper SET_POSITION=0\n"
             "SET_GCODE_VARIABLE MACRO=_PIPETTE_STATE VARIABLE=homed VALUE=1\n")
 BIND = "_PIPETTE_BIND\n"
 STOP120 = HOMED + "_T_SAFE_STOPS PLATE=plate1 STOPS=0,120,350\n"  # plate1 tip-safe at 120 too
+I1OFF = "SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=plate_z_check VALUE=False\n"  # tapd's plate_raise switch
 I2OFF = "SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=descent_check VALUE=False\n"  # tapd's maintenance switch
 MID = HOMED +"G1 Z20 F600\nSAVE_GCODE_STATE NAME=low\nG1 Z0 F600\nG1 U100 F3000\n"  # tip was low, now raised; plate1 out to 100
 
@@ -198,7 +199,27 @@ COMMON = [
     ("C-47d descent check back on refuses again",
      HOMED + I2OFF + "SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=descent_check VALUE=True\n"
      "G1 U100 F3000\nG1 Z20\n", "refused:plate1 not at a tip-safe position"),
-    ("C-47e descent check is on by default", "_T_SAFETY\n", "state:descent_check=True"),
+    ("C-47e descent check is on by default", "_T_SAFETY\n", "state:descent_check=True plate_z_check=True"),
+    # --- I1/I4 maintenance switch (_SAFETY plate_z_check, tapd issue #388) -----
+    ("C-49 plate check off: PLATE_MOVE with the tip low",
+     HOMED + I1OFF + "G1 Z20 F600\nPLATE_MOVE PLATE=plate1 POS=100\n_T_STATE\n",
+     r"state:pos=\(150.0, 150.0, 20.0, 0.0, 100.0"),
+    ("C-49b plate check off: raw G1 on a plate with the tip low",
+     HOMED + I1OFF + "G1 Z20 F600\nG1 U50 F3000\n_T_STATE\n",
+     r"state:pos=\(150.0, 150.0, 20.0, 0.0, 50.0"),
+    ("C-49c plate check off: PLATE_SHAKE with the tip low",
+     HOMED + I1OFF + "G1 Z20 F600\nPLATE_MOVE PLATE=plate1 POS=100\nPLATE_SHAKE PLATE=plate1 FREQ=1 RADIUS=5\n_T_STATE\n",
+     r"state:pos=\(150.0, 150.0, 20.0, 0.0, 100.0"),
+    ("C-49d plate check off: HOME_PLATE with the tip low",
+     HOMED + I1OFF + "G1 Z20 F600\nHOME_PLATE PLATE=plate1\n_T_STATE\n",
+     r"state:pos=\(150.0, 150.0, 20.0"),
+    ("C-49e plate check off: Z must still be homed", I1OFF + "HOME_PLATE PLATE=plate1\n",
+     "refused:home Z"),
+    ("C-49f plate check off: plate must still be homed",
+     HOMED + I1OFF + "M84\nG28 Z\nPLATE_MOVE PLATE=plate1 POS=10\n", "refused:plate1 not homed"),
+    ("C-49g plate check back on refuses again",
+     HOMED + I1OFF + "SET_GCODE_VARIABLE MACRO=_SAFETY VARIABLE=plate_z_check VALUE=True\n"
+     "G1 Z20 F600\nPLATE_MOVE PLATE=plate1 POS=10\n", "refused:tip below safe height"),
 ]
 STAGE1 = [
     ("C-13 tapd-style plunger move, P rebound", PIPHOMED +

@@ -32,7 +32,7 @@ _PIPETTE_STATE | INTERNAL | plunger homed flag
 _PLATE_CFG | INTERNAL | plate config, z_safe
 _PLATE_PRECHECK | INTERNAL | PLATE_MOVE pre-check
 _PLATE_STATE | INTERNAL | plate homed flags
-_SAFETY | INTERNAL | runtime switches; descent_check False skips I2 (tapd may set it, issue #309)
+_SAFETY | INTERNAL | runtime switches; descent_check False skips I2 (issue #309), plate_z_check False skips I1/I4's tip height (issue #388); tapd may set them
 _TOOLHEAD_PARK_PAUSE_CANCEL | CHECKED | Mainsail macro; moves via G1
 CANCEL_PRINT | CHECKED | Mainsail macro; park via G1
 CANCEL_PRINT_BASE | NOMOTION | pause_resume cancel
